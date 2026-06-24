@@ -1,0 +1,65 @@
+<hr>
+
+<h2>ShipStation Status Mapping</h2>
+
+<p>
+	Copy these status values into ShipStation’s Custom Store form so ShipStation can place imported shipments into the correct buckets.
+</p>
+
+<div class="field">
+	<table class="data fullwidth">
+		<thead>
+			<tr>
+				<th>ShipStation field</th>
+				<th>Value</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% set shipstationStatusRows = {
+				'Awaiting Payment Status': null,
+				'Awaiting Shipment Statuses': 'new,in_progress,fulfilled',
+				'Shipped Status': 'shipped',
+				'Cancelled Status': 'cancelled',
+				'On-Hold Status': 'on_hold',
+			} %}
+
+			{% for label, value in shipstationStatusRows %}
+				<tr>
+					<td>{{ label }}</td>
+					<td>
+						<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+							{% if value %}
+								<code>{{ value }}</code>
+								<button type="button" class="btn small shipments-shipstation-copy-status" data-copy-value="{{ value }}">
+									<svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 16 16" style="vertical-align: -2px; margin-right: 4px;">
+										<path fill="currentColor" d="M4 2.5A1.5 1.5 0 0 1 5.5 1h7A1.5 1.5 0 0 1 14 2.5v7a1.5 1.5 0 0 1-1.5 1.5H11v1.5A1.5 1.5 0 0 1 9.5 14h-6A1.5 1.5 0 0 1 2 12.5v-6A1.5 1.5 0 0 1 3.5 5H4V2.5ZM5.5 2a.5.5 0 0 0-.5.5V5h4.5A1.5 1.5 0 0 1 11 6.5V10h1.5a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.5-.5h-7ZM3.5 6a.5.5 0 0 0-.5.5v6a.5.5 0 0 0 .5.5h6a.5.5 0 0 0 .5-.5v-6a.5.5 0 0 0-.5-.5h-6Z" />
+									</svg>
+									<span>Copy</span>
+								</button>
+							{% else %}
+								<span class="light"><em>Leave as default</em></span>
+							{% endif %}
+						</div>
+					</td>
+				</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</div>
+
+<script>
+	(() => {
+		document.querySelectorAll('.shipments-shipstation-copy-status').forEach((button) => {
+			button.addEventListener('click', async () => {
+				const value = button.dataset.copyValue || '';
+				await navigator.clipboard.writeText(value);
+				const label = button.querySelector('span');
+				const originalText = label.textContent;
+				label.textContent = 'Copied';
+				setTimeout(() => {
+					label.textContent = originalText;
+				}, 1200);
+			});
+		});
+	})();
+</script>

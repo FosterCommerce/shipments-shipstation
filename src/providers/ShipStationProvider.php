@@ -89,6 +89,19 @@ class ShipStationProvider extends Provider
 		);
 	}
 
+	public function getSettingsUtilityHtml(): ?string
+	{
+		return Craft::$app->getView()->renderTemplate(
+			'shipments-shipstation/provider-settings-utility',
+			[
+				'provider' => $this,
+				'integration' => $this->getIntegration(),
+				'statuses' => Status::labelMap(),
+			],
+			View::TEMPLATE_MODE_CP,
+		);
+	}
+
 	public function getShipStationOrderStatus(Shipment $shipment): string
 	{
 		$status = $shipment->getStatusEnum();
