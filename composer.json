@@ -1,0 +1,66 @@
+{
+	"name": "fostercommerce/shipments-shipstation",
+	"description": "A provider for integrating ShipStation with the Shipments plugin for Craft Commerce.",
+	"homepage": "https://github.com/fostercommerce/shipments-shipstation",
+	"type": "craft-plugin",
+	"keywords": [
+		"craft",
+		"plugin",
+		"shipstation",
+		"commerce",
+		"shipments",
+		"shipping",
+		"fulfillment"
+	],
+	"license": "proprietary",
+	"support": {
+		"email": "support@fostercommerce.com",
+		"issues": "https://github.com/fostercommerce/shipments-shipstation/issues?state=open",
+		"source": "https://github.com/fostercommerce/shipments-shipstation/issues",
+		"docs": "https://github.com/fostercommerce/shipments-shipstation/",
+		"rss": "https://github.com/fostercommerce/shipments-shipstation/releases.atom"
+	},
+	"authors": [
+		{
+			"name": "Foster Commerce",
+			"homepage": "https://www.fostercommerce.com"
+		}
+	],
+	"autoload": {
+		"psr-4": {
+			"fostercommerce\\shipments\\shipstation\\": "src/"
+		}
+	},
+	"require": {
+		"php": "^8.2",
+		"fostercommerce/shipments": "dev-main",
+		"jms/serializer": "^3.31"
+	},
+	"require-dev": {
+		"craftcms/phpstan": "dev-main",
+		"craftcms/rector": "dev-main",
+		"fostercommerce/ecs": "dev-main",
+		"fostercommerce/rector": "dev-main",
+		"phpstan/phpstan": "^1.12"
+	},
+	"extra": {
+		"handle": "shipments-shipstation",
+		"name": "Shipments ShipStation",
+		"developer": "Foster Commerce"
+	},
+	"config": {
+		"allow-plugins": {
+			"yiisoft/yii2-composer": true,
+			"craftcms/plugin-installer": true
+		}
+	},
+	"prefer-stable": true,
+	"minimum-stability": "dev",
+	"scripts": {
+		"phpstan": "phpstan --memory-limit=1G",
+		"ecs:check": "ecs check --ansi --memory-limit=1G",
+		"ecs:fix": "ecs check --ansi --fix --memory-limit=1G",
+		"rector:fix": "rector process --config rector.php",
+		"rector:dry-run": "rector process --dry-run --config rector.php"
+	}
+}
