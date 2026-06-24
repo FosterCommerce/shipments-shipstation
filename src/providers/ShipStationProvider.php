@@ -147,7 +147,7 @@ class ShipStationProvider extends Provider
 		$response = new Response();
 		$response->format = Response::FORMAT_RAW;
 		$response->getHeaders()->set('Content-Type', 'text/xml; charset=UTF-8');
-		$response->contentHtml = $xml;
+		$response->data = $xml;
 		return $response;
 	}
 
