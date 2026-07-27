@@ -151,7 +151,7 @@ class ShipStationProvider extends Provider
 
 		/** @var ShipmentsPlugin $shipmentsPlugin */
 		$shipmentsPlugin = ShipmentsPlugin::getInstance();
-		$result = $shipmentsPlugin->shipments->findForExport($exportQuery);
+		$result = $shipmentsPlugin->shipmentExports->findForExport($exportQuery);
 
 		/** @var Plugin $plugin */
 		$plugin = Plugin::getInstance();
