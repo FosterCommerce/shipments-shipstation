@@ -2,6 +2,7 @@
 
 namespace fostercommerce\shipments\shipstation\models;
 
+use craft\base\Event;
 use craft\commerce\base\Purchasable;
 use craft\commerce\elements\Variant;
 use craft\commerce\enums\LineItemType;
@@ -11,6 +12,7 @@ use craft\elements\Asset;
 use craft\elements\db\AssetQuery;
 use craft\helpers\Json;
 use craft\helpers\UrlHelper;
+use fostercommerce\shipments\shipstation\events\ModelEvent;
 use fostercommerce\shipments\shipstation\providers\ShipStationProvider;
 use JMS\Serializer\Annotation\Accessor;
 use JMS\Serializer\Annotation\AccessType;
@@ -258,7 +260,7 @@ class Item extends Base
 			}
 		}
 
-		return new self([
+		$model = new self([
 			'sku' => $snapshot['sku'] ?? $lineItem->getSku(),
 			'name' => substr($lineItem->getDescription(), 0, 200),
 			'weight' => $weight,
@@ -273,5 +275,11 @@ class Item extends Base
 				]))
 				->toArray(),
 		]);
+
+		Event::trigger(static::class, self::EVENT_AFTER_INSTANTIATE, new ModelEvent([
+			'model' => $model,
+		]));
+
+		return $model;
 	}
 }

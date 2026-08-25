@@ -6,6 +6,8 @@ use craft\base\Model;
 
 abstract class Base extends Model
 {
+	public const EVENT_AFTER_INSTANTIATE = 'afterInstantiate';
+
 	/**
 	 * @var int
 	 */

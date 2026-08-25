@@ -2,9 +2,11 @@
 
 namespace fostercommerce\shipments\shipstation\models;
 
+use craft\base\Event;
 use craft\commerce\elements\Order as CommerceOrder;
 use craft\elements\Address as CraftAddress;
 use craft\elements\User;
+use fostercommerce\shipments\shipstation\events\ModelEvent;
 use fostercommerce\shipments\shipstation\providers\ShipStationProvider;
 use JMS\Serializer\Annotation\Accessor;
 use JMS\Serializer\Annotation\AccessType;
@@ -118,10 +120,16 @@ class Customer extends Base
 			return null;
 		}
 
-		return new self([
+		$model = new self([
 			'customerCode' => $customer->id,
 			'billToAddress' => Address::fromCommerceAddress($commerceOrder, $billingAddress, true, $provider),
 			'shipToAddress' => Address::fromCommerceAddress($commerceOrder, $shippingAddress, false, $provider),
 		]);
+
+		Event::trigger(static::class, self::EVENT_AFTER_INSTANTIATE, new ModelEvent([
+			'model' => $model,
+		]));
+
+		return $model;
 	}
 }

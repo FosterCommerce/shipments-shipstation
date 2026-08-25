@@ -2,9 +2,11 @@
 
 namespace fostercommerce\shipments\shipstation\models;
 
+use craft\base\Event;
 use craft\commerce\elements\Order as CommerceOrder;
 use craft\commerce\models\LineItem;
 use fostercommerce\shipments\elements\Shipment;
+use fostercommerce\shipments\shipstation\events\ModelEvent;
 use fostercommerce\shipments\shipstation\providers\ShipStationProvider;
 use JMS\Serializer\Annotation\Accessor;
 use JMS\Serializer\Annotation\AccessType;
@@ -471,7 +473,7 @@ class Order extends Base
 		$reference = $shipment->reference ?? (string) $shipment->id;
 		$shipStationId = trim($provider->shipmentIdPrefix) . $reference;
 
-		return new self([
+		$model = new self([
 			'orderId' => $shipStationId,
 			'orderNumber' => $shipStationId,
 			'orderStatus' => $provider->getShipStationOrderStatus($shipment),
@@ -487,6 +489,12 @@ class Order extends Base
 			'parent' => $commerceOrder,
 			'shipment' => $shipment,
 		]);
+
+		Event::trigger(static::class, self::EVENT_AFTER_INSTANTIATE, new ModelEvent([
+			'model' => $model,
+		]));
+
+		return $model;
 	}
 
 	protected function setParent(CommerceOrder $parent): void

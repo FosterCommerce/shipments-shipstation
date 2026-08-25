@@ -2,8 +2,10 @@
 
 namespace fostercommerce\shipments\shipstation\models;
 
+use craft\base\Event;
 use craft\commerce\elements\Order as CommerceOrder;
 use craft\elements\Address as CraftAddress;
+use fostercommerce\shipments\shipstation\events\ModelEvent;
 use fostercommerce\shipments\shipstation\providers\ShipStationProvider;
 use JMS\Serializer\Annotation\Accessor;
 use JMS\Serializer\Annotation\AccessType;
@@ -244,6 +246,10 @@ class Address extends Base
 		if ($includeEmail) {
 			$address->setEmail($commerceOrder->email);
 		}
+
+		Event::trigger(static::class, self::EVENT_AFTER_INSTANTIATE, new ModelEvent([
+			'model' => $address,
+		]));
 
 		return $address;
 	}
