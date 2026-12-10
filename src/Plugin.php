@@ -5,10 +5,12 @@ namespace fostercommerce\shipments\shipstation;
 use fostercommerce\shipments\events\RegisterIntegrationsEvent;
 use fostercommerce\shipments\services\Integrations;
 use fostercommerce\shipments\shipstation\providers\ShipStationProvider;
+use fostercommerce\shipments\shipstation\services\Labels;
 use fostercommerce\shipments\shipstation\services\Xml;
 use yii\base\Event;
 
 /**
+ * @property-read Labels $labels
  * @property-read Xml $xml
  */
 class Plugin extends \craft\base\Plugin
@@ -18,6 +20,7 @@ class Plugin extends \craft\base\Plugin
 		parent::init();
 
 		$this->setComponents([
+			'labels' => Labels::class,
 			'xml' => Xml::class,
 		]);
 

@@ -15,6 +15,7 @@ The provider settings screen shows:
 - Shipment export page size.
 - Optional shipment ID prefix.
 - Optional product image and address phone field handles.
+- Optional v2 API key. For what it adds, see [parcel data](#parcel-data).
 - The hardcoded Shipments fulfillment/shipping statuses used for ShipStation status setup.
 
 ## ShipStation URLs
@@ -31,11 +32,24 @@ The provider exports the shipment fulfillment status as ShipStation’s `OrderSt
 
 If ShipStation needs different external values, use the Shipments integration status mappings page. Outbound fulfillment mappings control exported `OrderStatus` values. Inbound mappings can translate ShipStation notification status codes back to Shipments fulfillment and shipping statuses.
 
-## Shipment Data
+## Shipment data
 
 Each ShipStation XML `Order` represents one Shipments shipment, not one Commerce order.
 
 - `OrderID` and `OrderNumber` use the shipment reference, plus the optional configured prefix.
-- Item rows come from the shipment’s allocated line items.
+- Item rows come from the shipment’s allocated line items. Each carries its Commerce line item ID as `LineItemID`.
+- Each ship notice is logged at the info level under `shipments-shipstation`, without the recipient or notes.
 - Customer/address data still comes from the related Commerce order.
 - ShipStation ship notifications update the shipment’s carrier, service, tracking number, fulfillment status, and shipping status.
+
+## Parcel data
+
+Ship notices record a shipment's carrier, service and tracking. A ShipStation v2 API key adds the label's purchase time, cost, parcel weight and PDF to the shipment page.
+
+To turn it on, set **Parcel data -> v2 API key** in the ShipStation integration's settings to an environment variable, for example `$SHIPSTATION_V2_API_KEY`. Only the ShipStation account owner can create a v2 key, under **Settings -> Account -> API Settings**.
+
+- The job records each completed label and skips failed and voided labels. The shipment page shows the newest label as the package and lists earlier ones under “earlier carrier requests”. A repeated ship notice skips labels whose PDF is already saved.
+- Carrier and service names come from the ship notice.
+- The label PDF saves only when Shipments has a document volume.
+- A label voided after its ship notice stays on the shipment.
+- A queue job reads the labels after the plugin answers the notice, and makes up to five attempts.
