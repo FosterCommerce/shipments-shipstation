@@ -80,3 +80,21 @@
 	value: provider.phoneNumberFieldHandle,
 	errors: provider.getErrors('phoneNumberFieldHandle'),
 }) }}
+
+<hr>
+
+<h2>{{ 'Parcel data'|t('shipments-shipstation') }}</h2>
+
+<p>{{ 'Optional. With a v2 API key, the shipment page shows the label ShipStation bought: its purchase time, cost, parcel weight and PDF. Label PDFs save only when Shipments has a document volume.'|t('shipments-shipstation') }}</p>
+
+{{ forms.autosuggestField({
+	label: 'v2 API key'|t('shipments-shipstation'),
+	instructions: 'Only the ShipStation account owner can create one, under Settings → Account → API Settings.'|t('shipments-shipstation'),
+	id: 'v2ApiKey',
+	type: 'password',
+	name: 'settings[v2ApiKey]',
+	value: provider.v2ApiKey,
+	errors: provider.getErrors('v2ApiKey'),
+	class: 'ltr',
+	suggestEnvVars: true,
+}) }}

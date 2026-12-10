@@ -27,6 +27,15 @@ use yii\base\InvalidConfigException;
 ])]
 class Item extends Base
 {
+	// ShipStation returns it in each ship notice's items, so a partial shipment can be matched to Craft line items
+	#[Groups(['export'])]
+	#[SerializedName('LineItemID')]
+	#[Accessor([
+		'getter' => 'getLineItemId',
+		'setter' => 'setLineItemId',
+	])]
+	private ?int $lineItemId = null;
+
 	#[Groups(['export'])]
 	#[SerializedName('SKU')]
 	#[Accessor([
@@ -102,6 +111,16 @@ class Item extends Base
 		'setter' => 'setOptions',
 	])]
 	private array $options = [];
+
+	public function getLineItemId(): ?int
+	{
+		return $this->lineItemId;
+	}
+
+	public function setLineItemId(?int $lineItemId): void
+	{
+		$this->lineItemId = $lineItemId;
+	}
 
 	public function getSku(): string
 	{
@@ -261,6 +280,7 @@ class Item extends Base
 		}
 
 		$model = new self([
+			'lineItemId' => $lineItem->id,
 			'sku' => $snapshot['sku'] ?? $lineItem->getSku(),
 			'name' => substr($lineItem->getDescription(), 0, 200),
 			'weight' => $weight,

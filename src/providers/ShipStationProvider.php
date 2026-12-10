@@ -18,6 +18,7 @@ use fostercommerce\shipments\models\ShipmentExportQuery;
 use fostercommerce\shipments\models\ShipmentUpdatePayload;
 use fostercommerce\shipments\Plugin as ShipmentsPlugin;
 use fostercommerce\shipments\shipstation\Plugin;
+use fostercommerce\shipments\shipstation\queue\jobs\RecordParcelsJob;
 
 class ShipStationProvider extends Provider
 {
@@ -38,6 +39,8 @@ class ShipStationProvider extends Provider
 	public bool $billingSameAsShipping = false;
 
 	public string $phoneNumberFieldHandle = '';
+
+	public string $v2ApiKey = '';
 
 	public static function displayName(): string
 	{
@@ -169,7 +172,9 @@ class ShipStationProvider extends Provider
 	 */
 	private function postShipment(Request $request): Response
 	{
-		$this->applyShipmentUpdate($request);
+		$this->logShipNotice($request);
+		$shipment = $this->applyShipmentUpdate($request);
+		$this->queueParcelRecording($shipment, $request);
 
 		$response = new Response();
 		$response->format = Response::FORMAT_JSON;
@@ -177,6 +182,46 @@ class ShipStationProvider extends Provider
 			'success' => true,
 		];
 		return $response;
+	}
+
+	/**
+	 * Logs each ship notice without the recipient or notes, since split orders and partial shipments
+	 * can only be told apart by what ShipStation sends.
+	 */
+	private function logShipNotice(Request $request): void
+	{
+		$shipNotice = new \DOMDocument();
+		$rawBody = $request->getRawBody();
+		$previousUseInternalErrors = libxml_use_internal_errors(true);
+		$isLoaded = $rawBody !== '' && $shipNotice->loadXML($rawBody);
+		libxml_use_internal_errors($previousUseInternalErrors);
+		if (! $isLoaded) {
+			Craft::info('ShipStation ship notice without a readable body: ' . http_build_query($request->getQueryParams()), 'shipments-shipstation');
+			return;
+		}
+
+		foreach (['Recipient', 'InternalNotes', 'NotesToCustomer', 'NotesFromCustomer'] as $privateTagName) {
+			foreach (iterator_to_array($shipNotice->getElementsByTagName($privateTagName)) as $privateElement) {
+				$privateElement->parentNode?->removeChild($privateElement);
+			}
+		}
+
+		Craft::info('ShipStation ship notice: ' . http_build_query($request->getQueryParams()) . ' ' . $shipNotice->saveXML($shipNotice->documentElement), 'shipments-shipstation');
+	}
+
+	private function queueParcelRecording(Shipment $shipment, Request $request): void
+	{
+		$integration = $this->getIntegration();
+		if (App::parseEnv($this->v2ApiKey) === '' || ! $integration instanceof Integration) {
+			return;
+		}
+
+		Craft::$app->getQueue()->push(new RecordParcelsJob([
+			'shipmentId' => $shipment->id,
+			'integrationId' => $integration->id,
+			// shipmentFromRequest() has already rejected a notice without one
+			'orderNumber' => (string) $this->stringParam($request, 'order_number'),
+		]));
 	}
 
 	/**
