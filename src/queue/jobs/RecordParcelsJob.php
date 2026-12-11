@@ -24,6 +24,8 @@ class RecordParcelsJob extends BaseJob implements RetryableJobInterface
 
 	public string $orderNumber;
 
+	public string $trackingNumber;
+
 	public function execute($queue): void
 	{
 		/** @var ShipmentsPlugin $shipmentsPlugin */
@@ -38,7 +40,7 @@ class RecordParcelsJob extends BaseJob implements RetryableJobInterface
 
 		/** @var Plugin $plugin */
 		$plugin = Plugin::getInstance();
-		$plugin->labels->recordParcels($shipment, $this->orderNumber, $integration, (string) App::parseEnv($provider->v2ApiKey));
+		$plugin->labels->recordParcels($shipment, $this->orderNumber, $this->trackingNumber, $integration, (string) App::parseEnv($provider->v2ApiKey));
 	}
 
 	public function getTtr(): int

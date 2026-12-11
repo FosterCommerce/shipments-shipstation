@@ -42,6 +42,17 @@ Each ShipStation XML `Order` represents one Shipments shipment, not one Commerce
 - Customer/address data still comes from the related Commerce order.
 - ShipStation ship notifications update the shipment’s carrier, service, tracking number, fulfillment status, and shipping status.
 
+## Split orders
+
+When an order is split in ShipStation, each part sends its own ship notice under the same order number. A notice that lists only some of the shipment's items moves those items to a new shipment and records the notice's tracking on it. The original shipment keeps the remaining items until their notice arrives.
+
+- A repeated notice, or a notice with a new label for a part, updates the shipment that part split off to.
+- A notice listing items missing from the order's shipments updates no shipment and logs a warning.
+- Items added to an order in ShipStation are left out of its notices. A notice for a part holding only added items updates no shipment.
+- The export leaves out split-off shipments, since ShipStation already has them as parts of the original order.
+- Notices for shipments exported before `LineItemID` was added update the whole shipment.
+- With a v2 API key, each shipment records only the label whose tracking number matches its notice. A notice without a tracking number records no label.
+
 ## Parcel data
 
 Ship notices record a shipment's carrier, service and tracking. A ShipStation v2 API key adds the label's purchase time, cost, parcel weight and PDF to the shipment page.
