@@ -256,7 +256,7 @@ class Order extends Base
 
 	public function getLastModifiedDate(): ?\DateTime
 	{
-		return $this->lastModifiedDate;
+		return $this->inUtc($this->lastModifiedDate);
 	}
 
 	public function setLastModifiedDate(?\DateTime $lastModifiedDate): void
@@ -335,7 +335,7 @@ class Order extends Base
 
 	public function getOrderDate(): ?\DateTime
 	{
-		return $this->orderDate;
+		return $this->inUtc($this->orderDate);
 	}
 
 	public function setOrderDate(?\DateTime $orderDate): void
@@ -505,5 +505,13 @@ class Order extends Base
 	protected function setShipment(Shipment $shipment): void
 	{
 		$this->shipment = $shipment;
+	}
+
+	/**
+	 * Exports dates in UTC, since the Custom Store spec expects UTC and the format carries no zone.
+	 */
+	private function inUtc(?\DateTime $date): ?\DateTime
+	{
+		return $date instanceof \DateTime ? (clone $date)->setTimezone(new \DateTimeZone('UTC')) : null;
 	}
 }
