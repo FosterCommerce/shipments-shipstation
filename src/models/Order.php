@@ -5,6 +5,8 @@ namespace fostercommerce\shipments\shipstation\models;
 use craft\base\Event;
 use craft\commerce\elements\Order as CommerceOrder;
 use craft\commerce\models\LineItem;
+use DateTime;
+use DateTimeZone;
 use fostercommerce\shipments\elements\Shipment;
 use fostercommerce\shipments\shipstation\events\ModelEvent;
 use fostercommerce\shipments\shipstation\providers\ShipStationProvider;
@@ -77,7 +79,7 @@ class Order extends Base
 		'getter' => 'getLastModifiedDate',
 		'setter' => 'setLastModifiedDate',
 	])]
-	private ?\DateTime $lastModifiedDate = null;
+	private ?DateTime $lastModifiedDate = null;
 
 	#[Groups(['export'])]
 	#[SerializedName('PaymentMethod')]
@@ -138,7 +140,7 @@ class Order extends Base
 		'getter' => 'getOrderDate',
 		'setter' => 'setOrderDate',
 	])]
-	private ?\DateTime $orderDate = null;
+	private ?DateTime $orderDate = null;
 
 	#[Exclude]
 	#[Accessor([
@@ -254,12 +256,12 @@ class Order extends Base
 		$this->shippingAmount = $shippingAmount;
 	}
 
-	public function getLastModifiedDate(): ?\DateTime
+	public function getLastModifiedDate(): ?DateTime
 	{
-		return $this->lastModifiedDate;
+		return $this->inUtc($this->lastModifiedDate);
 	}
 
-	public function setLastModifiedDate(?\DateTime $lastModifiedDate): void
+	public function setLastModifiedDate(?DateTime $lastModifiedDate): void
 	{
 		$this->lastModifiedDate = $lastModifiedDate;
 	}
@@ -333,12 +335,12 @@ class Order extends Base
 		$this->gift = $gift;
 	}
 
-	public function getOrderDate(): ?\DateTime
+	public function getOrderDate(): ?DateTime
 	{
-		return $this->orderDate;
+		return $this->inUtc($this->orderDate);
 	}
 
-	public function setOrderDate(?\DateTime $orderDate): void
+	public function setOrderDate(?DateTime $orderDate): void
 	{
 		$this->orderDate = $orderDate;
 	}
@@ -505,5 +507,13 @@ class Order extends Base
 	protected function setShipment(Shipment $shipment): void
 	{
 		$this->shipment = $shipment;
+	}
+
+	/**
+	 * Exports dates in UTC, since the Custom Store spec expects UTC and the format carries no zone.
+	 */
+	private function inUtc(?DateTime $date): ?DateTime
+	{
+		return $date instanceof DateTime ? (clone $date)->setTimezone(new DateTimeZone('UTC')) : null;
 	}
 }

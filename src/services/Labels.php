@@ -35,7 +35,7 @@ class Labels extends Component
 	 *
 	 * @param string $orderNumber the shipment's order number in ShipStation, which v2 calls its external shipment id
 	 */
-	public function recordParcels(Shipment $shipment, string $orderNumber, Integration $integration, string $apiKey): void
+	public function recordParcels(Shipment $shipment, string $orderNumber, string $trackingNumber, Integration $integration, string $apiKey): void
 	{
 		$client = Craft::createGuzzleClient([
 			'base_uri' => self::API_URL,
@@ -74,6 +74,11 @@ class Labels extends Component
 			}
 
 			if (($label['voided'] ?? false) === true) {
+				continue;
+			}
+
+			// Parts of a split order share the order number, so keep only this notice's label
+			if ($this->stringField($label, 'tracking_number') !== $trackingNumber) {
 				continue;
 			}
 
